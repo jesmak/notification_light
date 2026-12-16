@@ -1,0 +1,95 @@
+start:
+  target:
+    entity:
+      integration: notification_light
+      domain: sensor
+  fields:
+    event_id:
+      required: true
+      example: unread_mail
+      selector:
+        text:
+    rgb_color:
+      example: "[0, 255, 0]"
+      selector:
+        color_rgb:
+    brightness_pct:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    effect:
+      selector:
+        text:
+    priority:
+      default: normal
+      selector:
+        select:
+          translation_key: priority
+          options:
+            - low
+            - normal
+            - high
+            - critical
+play:
+  target:
+    entity:
+      integration: notification_light
+      domain: sensor
+  fields:
+    rgb_color:
+      example: "[0, 255, 0]"
+      selector:
+        color_rgb:
+    brightness_pct:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    effect:
+      selector:
+        text:
+    priority:
+      default: normal
+      selector:
+        select:
+          translation_key: priority
+          options:
+            - low
+            - normal
+            - high
+            - critical
+    duration:
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 3600
+          step: any
+          mode: box
+          unit_of_measurement: s
+    event_id:
+      required: false
+      example: goal
+      selector:
+        text:
+cancel:
+  target:
+    entity:
+      integration: notification_light
+      domain: sensor
+  fields:
+    event_id:
+      required: true
+      example: unread_mail
+      selector:
+        text:
+clear:
+  target:
+    entity:
+      integration: notification_light
+      domain: sensor

@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a notification light",
+        "description": "The integration takes the light over. It turns the light off when there is nothing to show.",
+        "data": {
+          "light": "Light",
+          "quiet_entity": "Quiet hours",
+          "rgb_color": "Default colour",
+          "effect": "Default effect"
+        },
+        "data_description": {
+          "light": "The light that shows the events",
+          "quiet_entity": "While this is on, only critical events show",
+          "rgb_color": "Used when an event doesn't give a colour",
+          "effect": "One of the light's own effects, by its name. Used when an event doesn't give an effect."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This light is already in use"
+    },
+    "error": {
+      "unknown_effect": "The light has no such effect"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "light": "Light",
+          "quiet_entity": "Quiet hours",
+          "rgb_color": "Default colour",
+          "effect": "Default effect"
+        },
+        "data_description": {
+          "light": "The light that shows the events",
+          "quiet_entity": "While this is on, only critical events show",
+          "rgb_color": "Used when an event doesn't give a colour",
+          "effect": "One of the light's own effects, by its name. Used when an event doesn't give an effect."
+        }
+      }
+    },
+    "error": {
+      "already_configured": "This light is already in use",
+      "unknown_effect": "The light has no such effect"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "showing": {
+        "name": "Showing",
+        "state": {
+          "idle": "Nothing"
+        },
+        "state_attributes": {
+          "ongoing": { "name": "Ongoing events" },
+          "priority": {
+            "name": "Priority",
+            "state": {
+              "critical": "Critical",
+              "high": "High",
+              "low": "Low",
+              "normal": "Normal"
+            }
+          },
+          "queue": { "name": "Queue" },
+          "quiet": { "name": "Quiet hours" }
+        }
+      }
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "critical": "Critical",
+        "high": "High",
+        "low": "Low",
+        "normal": "Normal"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_effect": {
+      "message": "The light has no effect called {effect}"
+    }
+  },
+  "services": {
+    "start": {
+      "name": "Start an ongoing event",
+      "description": "Shows an event until it is cancelled. When several ongoing events overlap, the most important one always shows.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Cancels the event later. Starting an event with the same ID again updates it."
+        },
+        "rgb_color": {
+          "name": "Colour",
+          "description": "The default colour is used when this is left out"
+        },
+        "brightness_pct": {
+          "name": "Brightness",
+          "description": "How bright the light is"
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "One of the light's own effects, by its name. The default effect is used when this is left out."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Critical events show during quiet hours too"
+        }
+      }
+    },
+    "play": {
+      "name": "Play a one-off event",
+      "description": "Shows an event once. A one-off event that is already playing is always shown to its end first.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "Only needed for cancelling the event, or for replacing it while it waits"
+        },
+        "rgb_color": {
+          "name": "Colour",
+          "description": "The default colour is used when this is left out"
+        },
+        "brightness_pct": {
+          "name": "Brightness",
+          "description": "How bright the light is"
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "One of the light's own effects, by its name. The default effect is used when this is left out."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Critical events show during quiet hours too, others are dropped"
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long the event shows"
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancel an event",
+      "description": "Removes the event with the ID, whether it is ongoing, waiting or playing. Does nothing when there is none.",
+      "fields": {
+        "event_id": {
+          "name": "ID",
+          "description": "The ID the event was given"
+        }
+      }
+    },
+    "clear": {
+      "name": "Clear everything",
+      "description": "Removes every event and turns the light off"
+    }
+  }
+}

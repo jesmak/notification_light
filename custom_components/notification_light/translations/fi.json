@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lisää ilmoitusvalo",
+        "description": "Integraatio ottaa valon haltuunsa. Se sammuttaa valon, kun mitään ei ole näytettävänä.",
+        "data": {
+          "light": "Valo",
+          "quiet_entity": "Hiljaiset tunnit",
+          "rgb_color": "Oletusväri",
+          "effect": "Oletustehoste"
+        },
+        "data_description": {
+          "light": "Valo, joka näyttää tapahtumat",
+          "quiet_entity": "Kun tämä on päällä, vain kriittiset tapahtumat näkyvät",
+          "rgb_color": "Käytetään, kun tapahtumalle ei ole annettu väriä",
+          "effect": "Jokin valon omista tehosteista nimeltä mainittuna. Käytetään, kun tapahtumalle ei ole annettu tehostetta."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Tämä valo on jo käytössä"
+    },
+    "error": {
+      "unknown_effect": "Valolla ei ole tällaista tehostetta"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "light": "Valo",
+          "quiet_entity": "Hiljaiset tunnit",
+          "rgb_color": "Oletusväri",
+          "effect": "Oletustehoste"
+        },
+        "data_description": {
+          "light": "Valo, joka näyttää tapahtumat",
+          "quiet_entity": "Kun tämä on päällä, vain kriittiset tapahtumat näkyvät",
+          "rgb_color": "Käytetään, kun tapahtumalle ei ole annettu väriä",
+          "effect": "Jokin valon omista tehosteista nimeltä mainittuna. Käytetään, kun tapahtumalle ei ole annettu tehostetta."
+        }
+      }
+    },
+    "error": {
+      "already_configured": "Tämä valo on jo käytössä",
+      "unknown_effect": "Valolla ei ole tällaista tehostetta"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "showing": {
+        "name": "Näkyvissä",
+        "state": {
+          "idle": "Ei mitään"
+        },
+        "state_attributes": {
+          "ongoing": { "name": "Jatkuvat tapahtumat" },
+          "priority": {
+            "name": "Tärkeys",
+            "state": {
+              "critical": "Kriittinen",
+              "high": "Korkea",
+              "low": "Matala",
+              "normal": "Tavallinen"
+            }
+          },
+          "queue": { "name": "Jono" },
+          "quiet": { "name": "Hiljaiset tunnit" }
+        }
+      }
+    }
+  },
+  "selector": {
+    "priority": {
+      "options": {
+        "critical": "Kriittinen",
+        "high": "Korkea",
+        "low": "Matala",
+        "normal": "Tavallinen"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_effect": {
+      "message": "Valolla ei ole tehostetta nimeltä {effect}"
+    }
+  },
+  "services": {
+    "start": {
+      "name": "Aloita jatkuva tapahtuma",
+      "description": "Näyttää tapahtumaa, kunnes se perutaan. Yhtaikaisista jatkuvista tapahtumista tärkein on aina näkyvissä.",
+      "fields": {
+        "event_id": {
+          "name": "Tunniste",
+          "description": "Tällä tapahtuma perutaan myöhemmin. Saman tunnisteen aloittaminen uudelleen päivittää tapahtuman."
+        },
+        "rgb_color": {
+          "name": "Väri",
+          "description": "Ilman väriä käytetään oletusväriä"
+        },
+        "brightness_pct": {
+          "name": "Kirkkaus",
+          "description": "Kuinka kirkas valo on"
+        },
+        "effect": {
+          "name": "Tehoste",
+          "description": "Jokin valon omista tehosteista nimeltä mainittuna. Ilman tehostetta käytetään oletustehostetta."
+        },
+        "priority": {
+          "name": "Tärkeys",
+          "description": "Kriittiset tapahtumat näkyvät myös hiljaisina tunteina"
+        }
+      }
+    },
+    "play": {
+      "name": "Näytä kertatapahtuma",
+      "description": "Näyttää tapahtuman kerran. Mahdollinen jo meneillään oleva kertatapahtuma näytetään aina ensin loppuun.",
+      "fields": {
+        "event_id": {
+          "name": "Tunniste",
+          "description": "Tarvitaan vain tapahtuman perumiseen tai sen korvaamiseen, kun se vielä odottaa"
+        },
+        "rgb_color": {
+          "name": "Väri",
+          "description": "Ilman väriä käytetään oletusväriä"
+        },
+        "brightness_pct": {
+          "name": "Kirkkaus",
+          "description": "Kuinka kirkas valo on"
+        },
+        "effect": {
+          "name": "Tehoste",
+          "description": "Jokin valon omista tehosteista nimeltä mainittuna. Ilman tehostetta käytetään oletustehostetta."
+        },
+        "priority": {
+          "name": "Tärkeys",
+          "description": "Kriittiset tapahtumat näkyvät myös hiljaisina tunteina, muut jäävät silloin näyttämättä"
+        },
+        "duration": {
+          "name": "Kesto",
+          "description": "Kuinka kauan tapahtuma näkyy"
+        }
+      }
+    },
+    "cancel": {
+      "name": "Peru tapahtuma",
+      "description": "Poistaa tapahtuman, oli se jatkuva, jonossa tai näkyvissä. Ei tee mitään, jos tapahtumaa ei ole.",
+      "fields": {
+        "event_id": {
+          "name": "Tunniste",
+          "description": "Tapahtumalle annettu tunniste"
+        }
+      }
+    },
+    "clear": {
+      "name": "Tyhjennä kaikki",
+      "description": "Poistaa kaikki tapahtumat ja sammuttaa valon"
+    }
+  }
+}

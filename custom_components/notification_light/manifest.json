@@ -1,0 +1,17 @@
+{
+  "domain": "notification_light",
+  "name": "Notification light",
+  "codeowners": [
+    "@jesmak"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "light"
+  ],
+  "documentation": "https://github.com/jesmak/notification_light",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/jesmak/notification_light/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

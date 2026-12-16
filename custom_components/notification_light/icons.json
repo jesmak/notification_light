@@ -1,0 +1,13 @@
+{
+  "entity": {
+    "sensor": {
+      "showing": { "default": "mdi:alarm-light", "state": { "idle": "mdi:alarm-light-off-outline" } }
+    }
+  },
+  "services": {
+    "start": { "service": "mdi:alarm-light" },
+    "play": { "service": "mdi:flash-alert" },
+    "cancel": { "service": "mdi:alarm-light-off" },
+    "clear": { "service": "mdi:notification-clear-all" }
+  }
+}

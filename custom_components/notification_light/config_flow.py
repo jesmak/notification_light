@@ -1,4 +1,4 @@
-"""Choosing the light, its quiet hours and its defaults."""
+"""Choosing the light, when it is quiet and its defaults."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from .const import CONF_EFFECT, CONF_LIGHT, CONF_QUIET_ENTITY, CONF_RGB_COLOR, DOMAIN, WHITE
+from .const import CONF_ACTIVE_ENTITY, CONF_EFFECT, CONF_LIGHT, CONF_QUIET_ENTITY, CONF_RGB_COLOR, DOMAIN, WHITE
 from .controller import has_effect
 
 
@@ -31,6 +31,9 @@ def _schema(hass: HomeAssistant, values: Mapping[str, Any]) -> vol.Schema:
         {
             vol.Required(CONF_LIGHT, default=values.get(CONF_LIGHT, vol.UNDEFINED)): EntitySelector(EntitySelectorConfig(domain="light")),
             vol.Optional(CONF_QUIET_ENTITY, description={"suggested_value": values.get(CONF_QUIET_ENTITY)}): EntitySelector(
+                EntitySelectorConfig(domain=["schedule", "input_boolean", "binary_sensor"])
+            ),
+            vol.Optional(CONF_ACTIVE_ENTITY, description={"suggested_value": values.get(CONF_ACTIVE_ENTITY)}): EntitySelector(
                 EntitySelectorConfig(domain=["schedule", "input_boolean", "binary_sensor"])
             ),
             vol.Required(CONF_RGB_COLOR, default=list(values.get(CONF_RGB_COLOR, WHITE))): ColorRGBSelector(),
@@ -70,7 +73,7 @@ class NotificationLightConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class NotificationLightOptionsFlow(OptionsFlow):
-    """Changes the light, its quiet hours or its defaults."""
+    """Changes the light, when it is quiet or its defaults."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the same things again."""

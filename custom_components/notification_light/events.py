@@ -87,7 +87,7 @@ class Events:
         self.playing = None
 
     def set_quiet(self, quiet: bool) -> None:
-        """Begin or end the quiet hours. The one-offs that wait are dropped, as they would be old news afterwards."""
+        """Make the light quiet, or let it show again. The one-offs that wait are dropped, as they would be old news afterwards."""
         self.quiet = quiet
         self.waiting = [event for event in self.waiting if self._allowed(event)]
 

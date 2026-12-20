@@ -189,6 +189,25 @@ async def test_it_is_quiet_until_the_schedule_says_otherwise(hass: HomeAssistant
         assert ring.new() == told
 
 
+async def test_it_shows_only_while_the_display_is_on_and_it_is_not_quiet_hours(hass: HomeAssistant, freezer: Any) -> None:
+    ring = Ring(hass, freezer)
+    hass.config_entries.async_update_entry(ring.entry, options={**ring.entry.options, "active_entity": "binary_sensor.display"})
+    await ring.set_up()
+    await ring.act("start", event_id="mail", rgb_color=GREEN)
+    assert ring.new() == ["off"]
+    for entity, state, told in (
+        ("binary_sensor.display", "on", [(GREEN, "None")]),
+        ("binary_sensor.display", "unavailable", []),
+        ("binary_sensor.display", "off", ["off"]),
+        ("schedule.night", "on", []),
+        ("binary_sensor.display", "on", []),
+        ("schedule.night", "off", [(GREEN, "None")]),
+    ):
+        hass.states.async_set(entity, state)
+        await hass.async_block_till_done()
+        assert ring.new() == told
+
+
 async def test_an_effect_the_light_does_not_have_is_refused(ring: Ring) -> None:
     with pytest.raises(ServiceValidationError):
         await ring.act("play", effect="Puls")

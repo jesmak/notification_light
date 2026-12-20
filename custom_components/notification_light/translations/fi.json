@@ -7,12 +7,14 @@
         "data": {
           "light": "Valo",
           "quiet_entity": "Hiljaiset tunnit",
+          "active_entity": "Näytä vain, kun tämä on päällä",
           "rgb_color": "Oletusväri",
           "effect": "Oletustehoste"
         },
         "data_description": {
           "light": "Valo, joka näyttää tapahtumat",
           "quiet_entity": "Kun tämä on päällä, vain kriittiset tapahtumat näkyvät",
+          "active_entity": "Kun valittu anturi on pois päältä, vain kriittiset tapahtumat näytetään",
           "rgb_color": "Käytetään, kun tapahtumalle ei ole annettu väriä",
           "effect": "Jokin valon omista tehosteista nimeltä mainittuna. Käytetään, kun tapahtumalle ei ole annettu tehostetta."
         }
@@ -31,12 +33,14 @@
         "data": {
           "light": "Valo",
           "quiet_entity": "Hiljaiset tunnit",
+          "active_entity": "Näytä vain, kun tämä on päällä",
           "rgb_color": "Oletusväri",
           "effect": "Oletustehoste"
         },
         "data_description": {
           "light": "Valo, joka näyttää tapahtumat",
           "quiet_entity": "Kun tämä on päällä, vain kriittiset tapahtumat näkyvät",
+          "active_entity": "Kun valittu anturi on pois päältä, vain kriittiset tapahtumat näytetään",
           "rgb_color": "Käytetään, kun tapahtumalle ei ole annettu väriä",
           "effect": "Jokin valon omista tehosteista nimeltä mainittuna. Käytetään, kun tapahtumalle ei ole annettu tehostetta."
         }
@@ -66,7 +70,7 @@
             }
           },
           "queue": { "name": "Jono" },
-          "quiet": { "name": "Hiljaiset tunnit" }
+          "quiet": { "name": "Hiljaa" }
         }
       }
     }
@@ -109,7 +113,7 @@
         },
         "priority": {
           "name": "Tärkeys",
-          "description": "Kriittiset tapahtumat näkyvät myös hiljaisina tunteina"
+          "description": "Kriittiset tapahtumat näkyvät silloinkin, kun asetukset eivät muuten sallisi valon syttyvän"
         }
       }
     },
@@ -135,7 +139,7 @@
         },
         "priority": {
           "name": "Tärkeys",
-          "description": "Kriittiset tapahtumat näkyvät myös hiljaisina tunteina, muut jäävät silloin näyttämättä"
+          "description": "Kriittiset tapahtumat näkyvät silloinkin, kun asetukset eivät muuten sallisi valon syttyvän"
         },
         "duration": {
           "name": "Kesto",

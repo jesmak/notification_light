@@ -42,12 +42,13 @@ command by command over the network.
 
 Each light is an entry of its own. The same settings are behind **Configure** afterwards.
 
-| Name           | Type   | Description                                                                                      | Default  |
-| -------------- | ------ | ------------------------------------------------------------------------------------------------ | -------- |
-| Light          | entity | The light that shows the events                                                                  | required |
-| Quiet hours    | entity | A schedule, a toggle or a binary sensor. While it is on, only events with critical priority show |          |
-| Default colour | colour | The colour of an event that doesn't give one                                                     | white    |
-| Default effect | string | The effect of an event that doesn't give one, by its name. Without one the light is steady       |          |
+| Name               | Type   | Description                                                                                       | Default  |
+| ------------------ | ------ | ------------------------------------------------------------------------------------------------- | -------- |
+| Light              | entity | The light that shows the events                                                                   | required |
+| Quiet hours        | entity | A schedule, a toggle or a binary sensor. While it is on, only events with critical priority show  |          |
+| Show only while on | entity | A schedule, a toggle or a binary sensor. While it is off, only events with critical priority show |          |
+| Default colour     | colour | The colour of an event that doesn't give one                                                      | white    |
+| Default effect     | string | The effect of an event that doesn't give one, by its name. Without one the light is steady        |          |
 
 The light belongs to the integration. It is turned off when there is nothing to show, also when Home Assistant starts.
 A change made to it by something else stays until the next event.
@@ -62,7 +63,7 @@ One sensor per light, which is also what the actions are aimed at.
 | `priority`         | The priority of the event that shows                             |
 | `ongoing`          | The ongoing events, each with its `event_id` and `priority`      |
 | `queue`            | The one-offs that wait, the next one first, with the same fields |
-| `quiet`            | Whether it is quiet hours                                        |
+| `quiet`            | Whether [it is quiet](#when-it-is-quiet)                         |
 
 ## Actions
 
@@ -103,12 +104,15 @@ happens, so an automation can always cancel.
 
 Removes every event and turns the light off.
 
-### Quiet hours
+### When it is quiet
 
-During quiet hours ongoing events are hidden and show again afterwards, if they still last. One-offs are dropped, as
-they would be old news by then. Critical events of both kinds show as always.
+The light is quiet during the quiet hours, and while the entity in **Show only while on** is off. That can be a sensor
+that tells whether the room's display is on, for example, so that the light doesn't blink in an empty room.
 
-When Home Assistant starts, it is quiet until the entity has a state. If the entity becomes unavailable later, the last
+While it is quiet, ongoing events are hidden, and they show again afterwards if they still last. One-offs are dropped,
+as they would be old news by then. Critical events of both kinds show as always.
+
+When Home Assistant starts, it is quiet until both entities have a state. If one becomes unavailable later, its last
 known state stays in force.
 
 ## Examples
@@ -181,15 +185,15 @@ python3.14 -m venv .venv
 .venv/bin/ruff check .
 ```
 
-| Path                           | What it contains                                            |
-| ------------------------------ | ----------------------------------------------------------- |
-| `__init__.py`                  | Setup                                                       |
-| `config_flow.py`               | Adding a light, and its settings                            |
-| `events.py`                    | Which event shows, by priority, queue and quiet hours       |
-| `controller.py`                | Telling the light, timing the one-offs and storing the rest |
-| `sensor.py`                    | The sensor, and what the actions do                         |
-| `services.py`                  | The actions' fields                                         |
-| `translations/<language>.json` | Home Assistant UI texts                                     |
+| Path                           | What it contains                                             |
+| ------------------------------ | ------------------------------------------------------------ |
+| `__init__.py`                  | Setup                                                        |
+| `config_flow.py`               | Adding a light, and its settings                             |
+| `events.py`                    | Which event shows, by priority, queue and whether it's quiet |
+| `controller.py`                | Telling the light, timing the one-offs and storing the rest  |
+| `sensor.py`                    | The sensor, and what the actions do                          |
+| `services.py`                  | The actions' fields                                          |
+| `translations/<language>.json` | Home Assistant UI texts                                      |
 
 ## Support
 

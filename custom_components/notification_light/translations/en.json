@@ -7,12 +7,14 @@
         "data": {
           "light": "Light",
           "quiet_entity": "Quiet hours",
+          "active_entity": "Show only while on",
           "rgb_color": "Default colour",
           "effect": "Default effect"
         },
         "data_description": {
           "light": "The light that shows the events",
           "quiet_entity": "While this is on, only critical events show",
+          "active_entity": "While the chosen sensor is off, only critical events show",
           "rgb_color": "Used when an event doesn't give a colour",
           "effect": "One of the light's own effects, by its name. Used when an event doesn't give an effect."
         }
@@ -31,12 +33,14 @@
         "data": {
           "light": "Light",
           "quiet_entity": "Quiet hours",
+          "active_entity": "Show only while on",
           "rgb_color": "Default colour",
           "effect": "Default effect"
         },
         "data_description": {
           "light": "The light that shows the events",
           "quiet_entity": "While this is on, only critical events show",
+          "active_entity": "While the chosen sensor is off, only critical events show",
           "rgb_color": "Used when an event doesn't give a colour",
           "effect": "One of the light's own effects, by its name. Used when an event doesn't give an effect."
         }
@@ -66,7 +70,7 @@
             }
           },
           "queue": { "name": "Queue" },
-          "quiet": { "name": "Quiet hours" }
+          "quiet": { "name": "Quiet" }
         }
       }
     }
@@ -109,7 +113,7 @@
         },
         "priority": {
           "name": "Priority",
-          "description": "Critical events show during quiet hours too"
+          "description": "Critical events show even when the settings wouldn't otherwise let the light turn on"
         }
       }
     },
@@ -135,7 +139,7 @@
         },
         "priority": {
           "name": "Priority",
-          "description": "Critical events show during quiet hours too, others are dropped"
+          "description": "Critical events show even when the settings wouldn't otherwise let the light turn on"
         },
         "duration": {
           "name": "Duration",

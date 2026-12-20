@@ -22,7 +22,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_EFFECT, CONF_LIGHT, CONF_QUIET_ENTITY, CONF_RGB_COLOR, DOMAIN, WHITE
+from .const import CONF_ACTIVE_ENTITY, CONF_EFFECT, CONF_LIGHT, CONF_QUIET_ENTITY, CONF_RGB_COLOR, DOMAIN, WHITE
 from .events import Event, Events, Look, Priority
 
 _LOGGER = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ def has_effect(hass: HomeAssistant, light: str, effect: str) -> bool:
 
 
 class Controller:
-    """A light, its events and the quiet hours."""
+    """A light, its events and what keeps it quiet."""
 
     def __init__(self, hass: HomeAssistant, entry: NotificationLightConfigEntry) -> None:
         """Take the settings."""
@@ -54,7 +54,10 @@ class Controller:
         self.entry = entry
         self.events = Events()
         self._light: str = entry.options[CONF_LIGHT]
-        self._quiet_entity: str | None = entry.options.get(CONF_QUIET_ENTITY)
+        # The entities that can keep the light quiet, each with the state in which it doesn't.
+        entities = {entry.options.get(CONF_QUIET_ENTITY): STATE_OFF, entry.options.get(CONF_ACTIVE_ENTITY): STATE_ON}
+        self._showing_states: dict[str, str] = {entity: state for entity, state in entities.items() if entity}
+        self._quieted_by: set[str] = set()
         self._default_color: tuple[int, int, int] = tuple(entry.options.get(CONF_RGB_COLOR, WHITE))
         self._default_effect: str | None = entry.options.get(CONF_EFFECT)
         self._store: Store[list[dict[str, Any]]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
@@ -67,16 +70,17 @@ class Controller:
         self._sent_known = False
 
     async def async_start(self) -> None:
-        """Bring the stored events back and follow the light and the quiet hours."""
+        """Bring the stored events back and follow the light and what keeps it quiet."""
         for stored in await self._store.async_load() or []:
             color = stored["rgb_color"]
             look = Look(tuple(color) if color else None, stored["brightness_pct"], stored["effect"])
             self.events.start(Event(stored["event_id"], Priority(stored["priority"]), look))
         self.entry.async_on_unload(async_track_state_change_event(self.hass, self._light, self._light_changed))
-        if self._quiet_entity:
-            # Quiet until the entity says otherwise, as at a restart it may come after this.
-            self.events.set_quiet(not self.hass.states.is_state(self._quiet_entity, STATE_OFF))
-            self.entry.async_on_unload(async_track_state_change_event(self.hass, self._quiet_entity, self._quiet_changed))
+        if self._showing_states:
+            # Quiet until every entity says otherwise, as at a restart they may come after this.
+            self._quieted_by = {entity for entity, state in self._showing_states.items() if not self.hass.states.is_state(entity, state)}
+            self.events.set_quiet(bool(self._quieted_by))
+            self.entry.async_on_unload(async_track_state_change_event(self.hass, list(self._showing_states), self._quiet_changed))
         self.entry.async_on_unload(self._stop_timer)
         self._updated()
 
@@ -150,7 +154,11 @@ class Controller:
         state = event.data["new_state"]
         # An entity that is away changes nothing.
         if state and state.state in (STATE_ON, STATE_OFF):
-            self.events.set_quiet(state.state == STATE_ON)
+            if state.state == self._showing_states[state.entity_id]:
+                self._quieted_by.discard(state.entity_id)
+            else:
+                self._quieted_by.add(state.entity_id)
+            self.events.set_quiet(bool(self._quieted_by))
             self._updated()
 
     @callback

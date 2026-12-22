@@ -1,0 +1,107 @@
+{
+    "resources": [],
+    "clock": "2027-01-14T19:42:00+02:00",
+    "translations": {
+        "notification_light": "custom_components/notification_light/translations"
+    },
+    "devices": {
+        "ring": {
+            "name": "Desk ring"
+        }
+    },
+    "entities": {
+        "sensor.desk_ring_showing": {
+            "platform": "notification_light",
+            "translation_key": "showing",
+            "device_id": "ring"
+        }
+    },
+    "states": {
+        "light.desk_ring": {
+            "state": "on",
+            "attributes": {
+                "friendly_name": "Desk ring",
+                "icon": "mdi:circle-double",
+                "supported_features": 4,
+                "supported_color_modes": ["rgb"],
+                "color_mode": "rgb",
+                "rgb_color": [30, 110, 255],
+                "brightness": 255,
+                "effect_list": ["None", "Pulse", "Fast pulse", "Rainbow"],
+                "effect": "Fast pulse"
+            }
+        },
+        "sensor.desk_ring_showing": {
+            "state": "goal",
+            "attributes": {
+                "friendly_name": "Desk ring Showing",
+                "priority": "normal",
+                "ongoing": [
+                    { "event_id": "unread_mail", "priority": "low" },
+                    { "event_id": "front_door_open", "priority": "high" }
+                ],
+                "queue": [{ "event_id": "doorbell", "priority": "normal" }],
+                "quiet": false
+            }
+        },
+        "schedule.quiet_hours": {
+            "state": "off",
+            "attributes": {
+                "friendly_name": "Quiet hours",
+                "icon": "mdi:weather-night"
+            }
+        },
+        "binary_sensor.desk_display": {
+            "state": "on",
+            "attributes": {
+                "friendly_name": "Desk display",
+                "icon": "mdi:monitor"
+            }
+        }
+    },
+    "shots": [
+        {
+            "name": "dashboard",
+            "width": 1000,
+            "view": {
+                "type": "sections",
+                "max_columns": 2,
+                "sections": [
+                    {
+                        "type": "grid",
+                        "cards": [
+                            { "type": "heading", "heading": "Desk ring", "icon": "mdi:alarm-light" },
+                            {
+                                "type": "tile",
+                                "entity": "light.desk_ring",
+                                "name": "Light",
+                                "state_content": ["state", "effect"],
+                                "grid_options": { "columns": 12 }
+                            },
+                            {
+                                "type": "tile",
+                                "entity": "sensor.desk_ring_showing",
+                                "name": "Showing",
+                                "state_content": ["state", "priority"],
+                                "color": "blue",
+                                "grid_options": { "columns": 12 }
+                            },
+                            { "type": "tile", "entity": "schedule.quiet_hours", "name": "Quiet hours" },
+                            { "type": "tile", "entity": "binary_sensor.desk_display", "name": "Display" }
+                        ]
+                    },
+                    {
+                        "type": "grid",
+                        "cards": [
+                            { "type": "heading", "heading": "What is going on", "icon": "mdi:format-list-bulleted" },
+                            {
+                                "type": "markdown",
+                                "content": "{% set ring = 'sensor.desk_ring_showing' %}\n**Ongoing**\n{% for event in state_attr(ring, 'ongoing') or [] %}\n- {{ event.event_id | replace('_', ' ') | capitalize }} · {{ event.priority }}\n{%- else %}\nNothing\n{%- endfor %}\n\n**Waiting**\n{% for event in state_attr(ring, 'queue') or [] %}\n- {{ event.event_id | replace('_', ' ') | capitalize }} · {{ event.priority }}\n{%- else %}\nNothing\n{%- endfor %}\n"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

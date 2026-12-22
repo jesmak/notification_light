@@ -5,6 +5,11 @@ queue.
 
 [![GitHub Release][releases-shield]][releases] [![GitHub Release Date][release-date-shield]][releases] [![Downloads][downloads-shield]][releases] [![Marketplace][marketplace-shield]][marketplace] [![License][license-shield]](LICENSE)
 
+<img src="https://raw.githubusercontent.com/jesmak/notification_light/main/docs/images/dashboard-light.png#gh-light-mode-only" width="1000" alt="A dashboard with a desk's LED ring pulsing blue for a goal, its quiet hours and the desk's display, beside a list of the ongoing events, unread mail and an open front door, and of the doorbell that waits for its turn">
+<img src="https://raw.githubusercontent.com/jesmak/notification_light/main/docs/images/dashboard-dark.png#gh-dark-mode-only" width="1000" alt="A dashboard with a desk's LED ring pulsing blue for a goal, its quiet hours and the desk's display, beside a list of the ongoing events, unread mail and an open front door, and of the doorbell that waits for its turn">
+
+The data in the pictures is made up. The list is [an example below](#a-list-of-what-is-going-on).
+
 ## What is it?
 
 An LED ring on the desk or a lamp in the hall is a good way to show that something has happened, until two automations
@@ -80,7 +85,8 @@ Starts an ongoing event, or updates the one that has the same ID. Ongoing events
 | `priority`       | string | `low`, `normal`, `high` or `critical`                    | `normal`                      |
 
 Of equally important events, the one that was started last shows. Updating an event doesn't change its place. When the
-settings have a default effect, the light's own name for no effect, such as `None`, makes an event steady.
+settings have a default effect, the light's own name for no effect, such as `None` or WLED's `Solid`, makes an
+event steady.
 
 ### `notification_light.play`
 
@@ -162,6 +168,29 @@ actions:
           effect: Fast pulse
           priority: critical
           duration: 10
+```
+
+### A list of what is going on
+
+A Markdown card for a dashboard.
+
+```yaml
+type: markdown
+content: |
+    {% set ring = 'sensor.desk_ring_showing' %}
+    **Ongoing**
+    {% for event in state_attr(ring, 'ongoing') or [] %}
+    - {{ event.event_id | replace('_', ' ') | capitalize }} · {{ event.priority }}
+    {%- else %}
+    Nothing
+    {%- endfor %}
+
+    **Waiting**
+    {% for event in state_attr(ring, 'queue') or [] %}
+    - {{ event.event_id | replace('_', ' ') | capitalize }} · {{ event.priority }}
+    {%- else %}
+    Nothing
+    {%- endfor %}
 ```
 
 ## Translating

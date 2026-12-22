@@ -19,7 +19,8 @@ from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF, SERVICE_TURN_O
 from homeassistant.core import CALLBACK_TYPE, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.core import Event as HassEvent
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.entity_registry import EventEntityRegistryUpdatedData
+from homeassistant.helpers.event import async_call_later, async_track_entity_registry_updated_event, async_track_state_change_event
 from homeassistant.helpers.storage import Store
 
 from .const import CONF_ACTIVE_ENTITY, CONF_EFFECT, CONF_LIGHT, CONF_QUIET_ENTITY, CONF_RGB_COLOR, DOMAIN, WHITE
@@ -31,6 +32,8 @@ STORAGE_VERSION = 1
 SAVE_DELAY = 1
 # How long the light is off before a one-off that looks the same as what it showed, so the two can be told apart.
 GAP = 0.5
+# What integrations call having no effect, the most certain first. Solid is WLED's.
+NO_EFFECT = ("none", "off", "solid")
 
 type NotificationLightConfigEntry = ConfigEntry[Controller]
 
@@ -81,6 +84,8 @@ class Controller:
             self._quieted_by = {entity for entity, state in self._showing_states.items() if not self.hass.states.is_state(entity, state)}
             self.events.set_quiet(bool(self._quieted_by))
             self.entry.async_on_unload(async_track_state_change_event(self.hass, list(self._showing_states), self._quiet_changed))
+        followed = [self._light, *self._showing_states]
+        self.entry.async_on_unload(async_track_entity_registry_updated_event(self.hass, followed, self._registry_changed))
         self.entry.async_on_unload(self._stop_timer)
         self._updated()
 
@@ -150,6 +155,19 @@ class Controller:
             self._send_later(again=True)
 
     @callback
+    def _registry_changed(self, event: HassEvent[EventEntityRegistryUpdatedData]) -> None:
+        """Follow an entity whose ID changes. The changed settings reload the entry."""
+        old = event.data.get("old_entity_id")
+        if old is None:
+            return
+        entities = {
+            key: event.data["entity_id"]
+            for key in (CONF_LIGHT, CONF_QUIET_ENTITY, CONF_ACTIVE_ENTITY)
+            if self.entry.options.get(key) == old
+        }
+        self.hass.config_entries.async_update_entry(self.entry, options={**self.entry.options, **entities})
+
+    @callback
     def _quiet_changed(self, event: HassEvent[EventStateChangedData]) -> None:
         state = event.data["new_state"]
         # An entity that is away changes nothing.
@@ -169,7 +187,9 @@ class Controller:
             self._stop_timer()
             self._timed = playing
             if playing and playing.duration:
-                self._cancel_timer = async_call_later(self.hass, playing.duration, self._played)
+                # The gap before it isn't taken from its time.
+                gap = GAP if self._looks_like_sent(playing) else 0
+                self._cancel_timer = async_call_later(self.hass, playing.duration + gap, self._played)
         for listener in self._listeners:
             listener()
         self._send_later()
@@ -201,7 +221,7 @@ class Controller:
             if self._sent_known and not again:
                 if event is self._sent:
                     return
-                if event and self._sent and self._look(event) == self._look(self._sent):
+                if event and self._looks_like_sent(event):
                     if event.duration is None:
                         self._sent = event
                         return
@@ -214,6 +234,9 @@ class Controller:
                 sent = await self._call(SERVICE_TURN_ON, self._turn_on_data(self._look(event), state))
             self._sent, self._sent_known = event, sent
 
+    def _looks_like_sent(self, event: Event) -> bool:
+        return self._sent_known and self._sent is not None and self._look(event) == self._look(self._sent)
+
     def _look(self, event: Event) -> Look:
         """Return what to show for the event, with the defaults for what it doesn't say."""
         look = event.look
@@ -222,7 +245,8 @@ class Controller:
     def _turn_on_data(self, look: Look, state: State) -> dict[str, Any]:
         data: dict[str, Any] = {ATTR_BRIGHTNESS_PCT: look.brightness_pct, ATTR_RGB_COLOR: look.rgb_color}
         # Without its "no effect" a light would go on with the effect of the event before. Integrations spell it differently.
-        none = next((name for name in state.attributes.get(ATTR_EFFECT_LIST) or [] if name.lower() in ("none", "off")), None)
+        names = {name.lower(): name for name in state.attributes.get(ATTR_EFFECT_LIST) or []}
+        none = next((names[name] for name in NO_EFFECT if name in names), None)
         if effect := look.effect or none:
             data[ATTR_EFFECT] = effect
         return data

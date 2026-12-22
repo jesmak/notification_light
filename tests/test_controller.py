@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
@@ -121,6 +122,28 @@ async def test_one_offs_that_look_the_same_are_told_apart(ring: Ring, waits: lis
     assert ring.new() == []
 
 
+async def test_the_gap_is_not_taken_from_the_time_of_the_one_off_after_it(hass: HomeAssistant, ring: Ring) -> None:
+    await ring.act("play", event_id="first", rgb_color=GREEN, duration=3)
+    await ring.act("play", event_id="second", rgb_color=GREEN, duration=3)
+    await ring.wait(3)
+    assert hass.states.get(SENSOR).state == "second"
+    # Timers fire up to half a second early here, so this is 3.4 seconds.
+    await ring.wait(2.9)
+    assert hass.states.get(SENSOR).state == "second"
+    await ring.wait(0.2)
+    assert hass.states.get(SENSOR).state == "idle"
+
+
+@pytest.mark.parametrize(
+    ("effects", "none"), [(["Solid", "Blink"], "Solid"), (["Solid", "Blink", "None"], "None"), (["Blink", "off"], "off")]
+)
+async def test_an_effect_is_ended_by_the_lights_own_name_for_none(hass: HomeAssistant, ring: Ring, effects: list[str], none: str) -> None:
+    hass.states.async_set(LIGHT, "off", {"effect_list": effects})
+    await ring.act("start", event_id="leak", rgb_color=RED, effect="Blink")
+    await ring.act("start", event_id="mail", rgb_color=GREEN)
+    assert ring.new() == [(RED, "Blink"), (GREEN, none)]
+
+
 async def test_the_defaults_are_used_for_what_an_event_does_not_say(hass: HomeAssistant, ring: Ring) -> None:
     await ring.act("start", event_id="mail")
     assert ring.new() == [(WHITE, "None")]
@@ -206,6 +229,32 @@ async def test_it_shows_only_while_the_display_is_on_and_it_is_not_quiet_hours(h
         hass.states.async_set(entity, state)
         await hass.async_block_till_done()
         assert ring.new() == told
+
+
+async def test_renamed_entities_are_followed(hass: HomeAssistant, freezer: Any) -> None:
+    registry = er.async_get(hass)
+    registry.async_get_or_create("light", "test", "ring", suggested_object_id="ring")
+    registry.async_get_or_create("schedule", "test", "night", suggested_object_id="night")
+    ring = Ring(hass, freezer)
+    await ring.set_up()
+    await ring.act("start", event_id="mail", rgb_color=GREEN)
+    ring.new()
+
+    registry.async_update_entity("light.ring", name="Ring of the desk")
+    await hass.async_block_till_done()
+    assert ring.new() == []
+
+    registry.async_update_entity("light.ring", new_entity_id="light.desk")
+    registry.async_update_entity("schedule.night", new_entity_id="schedule.sleep")
+    hass.states.async_set("light.desk", "off", {"effect_list": ["None"]})
+    hass.states.async_set("schedule.sleep", "off")
+    await hass.async_block_till_done()
+    assert ring.entry.options == {"light": "light.desk", "quiet_entity": "schedule.sleep"}
+    assert ring.new()[-1] == (GREEN, "None")
+
+    hass.states.async_set("schedule.sleep", "on")
+    await hass.async_block_till_done()
+    assert ring.new() == ["off"]
 
 
 async def test_an_effect_the_light_does_not_have_is_refused(ring: Ring) -> None:

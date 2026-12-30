@@ -30,8 +30,8 @@ command by command over the network.
 
 ### With the Marketplace
 
-1. Open Settings › Marketplace, choose Add from link and paste `https://github.com/jesmak/notification_light`
-2. Open Notification light in the Marketplace and choose Install
+1. Open Settings › Marketplace and search for Notification light
+2. Open it and choose Install
 3. Restart Home Assistant
 4. Add the integration in Settings › Devices & services, and choose the light
 
@@ -245,6 +245,6 @@ MIT, see [LICENSE](LICENSE).
 [release-date-shield]: https://img.shields.io/github/release-date/jesmak/notification_light?style=for-the-badge
 [releases]: https://github.com/jesmak/notification_light/releases
 [downloads-shield]: https://img.shields.io/github/downloads/jesmak/notification_light/total.svg?style=for-the-badge
-[marketplace-shield]: https://img.shields.io/badge/Marketplace-Custom-orange.svg?style=for-the-badge
+[marketplace-shield]: https://img.shields.io/badge/Marketplace-Default-green.svg?style=for-the-badge
 [marketplace]: https://my.home-assistant.io/redirect/marketplace_repository/?owner=jesmak&repository=notification_light&category=integration
 [license-shield]: https://img.shields.io/github/license/jesmak/notification_light.svg?style=for-the-badge
